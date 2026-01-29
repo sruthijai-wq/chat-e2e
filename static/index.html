@@ -1,0 +1,2893 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>AI Among Us</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@400;700&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #15634f;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(255, 207, 86, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(58, 183, 149, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Mobile Container - iPhone Style */
+        .mobile-container {
+            position: relative;
+            z-index: 1;
+            background: #1a1a1a;
+            border-radius: 45px;
+            max-width: 390px;
+            width: 100%;
+            height: 90vh;
+            max-height: 844px;
+            padding: 16px;
+            box-shadow:
+                0 30px 80px rgba(0, 0, 0, 0.35),
+                0 0 0 1px rgba(255, 255, 255, 0.1),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mobile-screen {
+            flex: 1;
+            border-radius: 35px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+        }
+
+        /* App Header */
+        .app-header {
+            background: linear-gradient(135deg, #FFCF56 0%, #f5c242 100%);
+            padding: 24px;
+            position: relative;
+            box-shadow: 0 4px 16px rgba(255, 207, 86, 0.3);
+        }
+
+        .app-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #3AB795, transparent);
+            border-radius: 2px;
+        }
+
+        .app-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .app-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #3AB795, #86baa1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(58, 183, 149, 0.4);
+        }
+
+        .status-badge {
+            background: rgba(26, 26, 26, 0.1);
+            color: #1a1a1a;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .app-subtitle {
+            font-size: 14px;
+            color: #2d3748;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #15634f;
+        }
+
+        /* Connection Banner */
+        .connection-status {
+            padding: 12px 20px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            animation: slideDown 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .connection-status.connected {
+            background: linear-gradient(135deg, #3AB795 0%, #86baa1 100%);
+            color: white;
+        }
+
+        .connection-status.disconnected {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            color: white;
+        }
+
+        /* Login Section */
+        .login-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 40px 48px;
+            background: #15634f;
+            margin-top: -40px;
+        }
+
+        .login-illustration {
+            width: 160px;
+            height: auto;
+            margin-bottom: 0px;
+        }
+
+        .login-title {
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            text-align: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .login-title .ai-text {
+            color: #FFCF56;
+        }
+
+        .login-title .among-us-text {
+            color: #3AB795;
+        }
+
+        .login-title::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #3AB795, transparent);
+            border-radius: 2px;
+        }
+
+        .input-group {
+            width: 100%;
+            max-width: 340px;
+            margin-bottom: 24px;
+            margin-top: 40px;
+        }
+
+        .how-it-works {
+            margin-top: 24px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            text-decoration: underline;
+            transition: all 0.3s ease;
+        }
+
+        .how-it-works:hover {
+            color: #FFCF56;
+            text-decoration: none;
+        }
+
+        /* Popup Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: #15634f;
+            border-radius: 24px;
+            max-width: 480px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 40px 28px 40px 32px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 3px solid #3AB795;
+            animation: slideUp 0.4s ease;
+        }
+
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content::-webkit-scrollbar-track {
+            background: transparent;
+            margin: 8px 0;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb {
+            background: rgba(58, 183, 149, 0.6);
+            border-radius: 4px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 207, 86, 0.8);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 207, 86, 0.2);
+            border-color: #FFCF56;
+            color: #FFCF56;
+            transform: rotate(90deg);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .modal-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #FFCF56 0%, #f5c242 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 24px rgba(255, 207, 86, 0.4);
+        }
+
+        .modal-title {
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 32px;
+            font-weight: 700;
+            color: #FFCF56;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal-subtitle {
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .modal-steps {
+            margin-bottom: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid #3AB795;
+            transition: all 0.3s ease;
+        }
+
+        .step-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-left-color: #FFCF56;
+            transform: translateX(4px);
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #3AB795 0%, #2e9175 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: #FFCF56;
+            margin-bottom: 4px;
+        }
+
+        .step-description {
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+        }
+
+        .modal-footer {
+            text-align: center;
+            padding-top: 24px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-cta {
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 20px;
+            font-weight: 700;
+            color: #3AB795;
+            margin-bottom: 16px;
+        }
+
+        .btn-got-it {
+            background: linear-gradient(135deg, #FFCF56 0%, #f5c242 100%);
+            color: #15634f;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 12px;
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 20px rgba(255, 207, 86, 0.3);
+        }
+
+        .btn-got-it:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 207, 86, 0.5);
+        }
+
+        input[type="email"] {
+            width: 100%;
+            padding: 20px 24px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-weight: 500;
+            font-family: 'Outfit', sans-serif;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        input[type="email"]:focus {
+            border-color: #3AB795;
+            box-shadow: 0 0 0 4px rgba(58, 183, 149, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        input[type="email"]::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-primary {
+            width: 100%;
+            max-width: 340px;
+            padding: 20px 24px;
+            background: linear-gradient(135deg, #3AB795 0%, #2e9175 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cabin Sketch', cursive;
+            box-shadow: 0 8px 24px rgba(58, 183, 149, 0.25);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(58, 183, 149, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            background: #cbd5e0;
+            color: #718096;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .error-message {
+            background: rgba(10, 10, 10, 0.85);
+            color: #FFCF56;
+            padding: 16px 20px;
+            margin-top: 20px;
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px dashed #FFCF56;
+            box-shadow: 0 0 20px rgba(255, 207, 86, 0.15), inset 0 0 10px rgba(255, 207, 86, 0.05);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: errorSlide 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .error-message::before {
+            content: '⚠ SYSTEM_ALERT ::';
+            opacity: 0.7;
+            font-size: 11px;
+        }
+
+        .error-message::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #FFCF56;
+            box-shadow: 0 0 10px #FFCF56;
+        }
+
+        @keyframes errorSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.9);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-8px);
+            }
+
+            75% {
+                transform: translateX(8px);
+            }
+        }
+
+        /* Waiting Section */
+        .waiting-section {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 24px 32px;
+            text-align: center;
+            background: #15634f;
+            position: relative;
+        }
+
+        .waiting-section.active {
+            display: flex;
+        }
+
+        /* Waiting Header */
+        .waiting-header {
+            width: 100%;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+        }
+
+        .waiting-header-logo {
+            width: 55px;
+            height: auto;
+        }
+
+        .waiting-header-title {
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 22px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+            position: relative;
+            top: 10px;
+        }
+
+        .waiting-header-title .ai-text {
+            color: #FFCF56;
+        }
+
+        .waiting-header-title .among-us-text {
+            color: #3AB795;
+        }
+
+        .waiting-message {
+            font-size: 13px;
+            color: #97decb;
+            line-height: 1.6;
+        }
+
+        .nickname-message {
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+            margin-top: 80px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .lobby-animation {
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 32px;
+            position: relative;
+        }
+
+        .pulse-ring {
+            width: 100%;
+            height: 100%;
+            border: 4px solid #3AB795;
+            border-radius: 50%;
+            position: absolute;
+            animation: pulse 2s ease-out infinite;
+        }
+
+        .pulse-ring:nth-child(2) {
+            animation-delay: 0.5s;
+            border-color: #FFCF56;
+        }
+
+        .pulse-ring:nth-child(3) {
+            animation-delay: 1s;
+            border-color: #86baa1;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(0.5);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .waiting-title {
+            font-family: 'Cabin Sketch', cursive;
+            font-weight: 700;
+            color: #FFCF56;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: assemblePulse 2s ease-in-out infinite;
+            position: relative;
+            top: -91px;
+            font-size: 14px;
+        }
+
+        .loading-dots::after {
+            content: '';
+            animation: loadingDots 1.5s infinite;
+            display: inline-block;
+            width: 20px;
+            text-align: left;
+        }
+
+        @keyframes loadingDots {
+            0% {
+                content: '';
+            }
+
+            25% {
+                content: '.';
+            }
+
+            50% {
+                content: '..';
+            }
+
+            75% {
+                content: '...';
+            }
+        }
+
+        @keyframes assemblePulse {
+
+            0%,
+            100% {
+                opacity: 0.7;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+
+        .countdown-container {
+            margin: 20px 0 40px;
+            text-align: center;
+        }
+
+        .countdown-label {
+            font-family: 'Space Mono', monospace;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .countdown-number {
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 80px;
+            font-weight: 700;
+            color: #FFCF56;
+            line-height: 1;
+            text-shadow: 0 0 20px rgba(255, 207, 86, 0.4);
+            animation: pulseCount 1s ease-in-out infinite;
+        }
+
+        @keyframes pulseCount {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .waiting-message {
+            margin-top: 60px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+            font-weight: 400;
+            padding: 10px;
+        }
+
+        .players-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px 24px;
+            border-radius: 16px;
+            width: 100%;
+            border: 2px solid rgba(58, 183, 149, 0.3);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .players-header {
+            color: #FFCF56;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-family: 'Cabin Sketch', cursive;
+        }
+
+        .player-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(58, 183, 149, 0.2);
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 16px;
+            margin: 4px 3px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border: 1.5px solid rgba(58, 183, 149, 0.4);
+        }
+
+        .player-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #3AB795, #FFCF56);
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 6px rgba(58, 183, 149, 0.6);
+        }
+
+        .waiting-hint {
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        /* Chat Section */
+        .chat-section {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            background: #15634f;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .chat-section.active {
+            display: flex;
+        }
+
+        .chat-header {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px 24px;
+            border-bottom: 2px solid rgba(58, 183, 149, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .chat-title {
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 20px;
+            font-weight: 700;
+            color: #FFCF56;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .chat-header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-timer {
+            font-family: 'Space Mono', monospace;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .user-count-badge {
+            background: rgba(58, 183, 149, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Space Mono', monospace;
+            border: 2px solid rgba(58, 183, 149, 0.5);
+        }
+
+        .topic-banner {
+            background: linear-gradient(135deg,
+                rgba(58, 183, 149, 0.25) 0%,
+                rgba(58, 183, 149, 0.15) 50%,
+                rgba(255, 207, 86, 0.15) 100%);
+            backdrop-filter: blur(10px);
+            border-left: 4px solid #3AB795;
+            border-bottom: 1px solid rgba(58, 183, 149, 0.2);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            animation: slideDownFade 0.5s ease-out;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .topic-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(58, 183, 149, 0.1) 50%,
+                transparent 100%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        @keyframes slideDownFade {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+                filter: blur(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        .topic-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+            animation: float 3s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .topic-content {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .topic-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            color: #3AB795;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 4px;
+            opacity: 0.9;
+        }
+
+        .topic-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            color: #ffffff;
+            line-height: 1.5;
+            font-weight: 500;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            font-style: italic;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: rgba(0, 0, 0, 0.15);
+            min-height: 0;
+        }
+
+        .messages-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb {
+            background: rgba(58, 183, 149, 0.4);
+            border-radius: 3px;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(58, 183, 149, 0.6);
+        }
+
+        .message {
+            padding: 14px 18px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+            font-size: 15px;
+            line-height: 1.5;
+            position: relative;
+            animation: messageSlide 0.3s ease;
+            font-weight: 500;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.own {
+            background: linear-gradient(135deg, #3AB795 0%, #2e9175 100%);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 4px 12px rgba(58, 183, 149, 0.4);
+        }
+
+        .message.other {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(58, 183, 149, 0.25);
+        }
+
+        .message.system,
+        .message.welcome,
+        .message.user-joined,
+        .message.user-left,
+        .message.voting-status,
+        .message.voting-result {
+            align-self: center;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 13px;
+            padding: 12px 20px;
+            border-radius: 20px;
+            max-width: 90%;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+        }
+
+        .message.welcome,
+        .message.user-joined {
+            background: rgba(58, 183, 149, 0.2);
+            color: #97decb;
+            border-color: rgba(58, 183, 149, 0.4);
+        }
+
+        .message.user-left {
+            background: rgba(248, 113, 113, 0.15);
+            color: #fca5a5;
+            border-color: rgba(248, 113, 113, 0.4);
+        }
+
+        .message.voting-status {
+            background: rgba(255, 207, 86, 0.15);
+            color: #FFCF56;
+            border-color: rgba(255, 207, 86, 0.4);
+        }
+
+        .message.voting-result {
+            background: rgba(58, 183, 149, 0.25);
+            color: #97decb;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 16px 24px;
+            border-color: #3AB795;
+        }
+
+        .message-header {
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 4px;
+            color: #97decb;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .message.own .message-header {
+            display: none;
+        }
+
+        .message-time {
+            font-size: 11px;
+            margin-top: 6px;
+            opacity: 0.7;
+            text-align: right;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .chat-input-area {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 2px solid rgba(58, 183, 149, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .chat-input-area input {
+            margin: 0;
+            flex: 1;
+            border-radius: 24px;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            font-size: 15px;
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .chat-input-area input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .chat-input-area input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #3AB795;
+            box-shadow: 0 0 0 3px rgba(58, 183, 149, 0.2);
+            outline: none;
+        }
+
+        .btn-send {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #3AB795 0%, #2e9175 100%);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Space Mono', monospace;
+            box-shadow: 0 4px 12px rgba(58, 183, 149, 0.3);
+            white-space: nowrap;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(58, 183, 149, 0.4);
+        }
+
+        /* Voting Section */
+        .voting-section {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            padding: 12px 24px 32px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            background: #15634f;
+            min-height: 0;
+        }
+
+        .voting-section.active {
+            display: flex;
+        }
+
+        .voting-timer-container {
+            margin: 12px 0 20px;
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        .voting-timer-label {
+            font-family: 'Space Mono', monospace;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .voting-timer-number {
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 52px;
+            font-weight: 700;
+            color: #FFCF56;
+            line-height: 1;
+            text-shadow: 0 0 20px rgba(255, 207, 86, 0.4);
+            animation: pulseTimer 1s ease-in-out infinite;
+        }
+
+        @keyframes pulseTimer {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.08);
+                opacity: 0.85;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .voting-header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .voting-title {
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 24px;
+            font-weight: 700;
+            color: #FFCF56;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .voting-subtitle {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+
+        .voting-banner {
+            background: rgba(255, 207, 86, 0.15);
+            color: #FFCF56;
+            padding: 12px 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-align: center;
+            font-size: 13px;
+            border: 2px solid rgba(255, 207, 86, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .voting-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .vote-option {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(58, 183, 149, 0.3);
+            border-radius: 16px;
+            padding: 14px 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .vote-option:hover {
+            border-color: #3AB795;
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(58, 183, 149, 0.3);
+        }
+
+        .vote-option.selected {
+            border-color: #3AB795;
+            background: rgba(58, 183, 149, 0.2);
+            border-width: 3px;
+            padding: 17px 19px;
+            box-shadow: 0 6px 20px rgba(58, 183, 149, 0.4);
+        }
+
+        .vote-option input[type="radio"] {
+            width: 22px;
+            height: 22px;
+            margin: 0;
+            accent-color: #3AB795;
+            cursor: pointer;
+        }
+
+        .vote-option label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .btn-vote {
+            background: linear-gradient(135deg, #FFCF56 0%, #f5c242 100%);
+            color: #1a1a1a;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(255, 207, 86, 0.4);
+            font-family: 'Space Mono', monospace;
+        }
+
+        .btn-vote:hover {
+            box-shadow: 0 12px 28px rgba(255, 207, 86, 0.5);
+        }
+
+        .btn-vote:disabled {
+            background: rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.4);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .vote-submitted-card {
+            background: rgba(58, 183, 149, 0.2);
+            color: #97decb;
+            padding: 12px 20px;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: 600;
+            margin-top: 16px;
+            font-size: 14px;
+            border: 2px solid rgba(58, 183, 149, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Winner/Results Section */
+        .winner-section {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px 24px;
+            background: #15634f;
+            text-align: center;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .winner-section.active {
+            display: flex;
+        }
+
+        .winner-title {
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 36px;
+            font-weight: 700;
+            color: #FFCF56;
+            margin-bottom: 32px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .winner-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 32px 40px;
+            border-radius: 24px;
+            border: 3px solid rgba(58, 183, 149, 0.4);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+            max-width: 320px;
+            width: 100%;
+            animation: fadeInUp 0.6s ease 0.4s both;
+        }
+
+        .winner-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        .winner-name {
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 32px;
+            font-weight: 700;
+            color: #3AB795;
+            word-wrap: break-word;
+        }
+
+        .start-over-btn {
+            margin-top: 40px;
+            padding: 16px 48px;
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 18px;
+            font-weight: 700;
+            color: #15634f;
+            background: linear-gradient(135deg, #FFCF56, #ffd970);
+            border: 3px solid #f0b840;
+            border-radius: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease 0.6s both;
+            box-shadow: 0 4px 12px rgba(255, 207, 86, 0.3);
+        }
+
+        .start-over-btn:hover {
+            background: linear-gradient(135deg, #ffd970, #FFCF56);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 207, 86, 0.5);
+        }
+
+        .start-over-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(255, 207, 86, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+            }
+
+            .mobile-container {
+                max-width: 100%;
+                height: 100vh;
+                height: 100dvh; /* Dynamic viewport height for mobile browsers */
+                max-height: none;
+                border-radius: 0;
+                padding: 0;
+            }
+
+            .mobile-screen {
+                border-radius: 0;
+            }
+
+            .chat-input-area {
+                padding: 16px;
+                padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            }
+
+            .messages-container {
+                padding: 16px;
+            }
+
+            .topic-banner {
+                padding: 12px 16px;
+                gap: 12px;
+            }
+
+            .topic-icon {
+                font-size: 20px;
+            }
+
+            .topic-label {
+                font-size: 10px;
+                letter-spacing: 1px;
+            }
+
+            .topic-text {
+                font-size: 13px;
+                line-height: 1.4;
+            }
+
+            .chat-header-right {
+                gap: 8px;
+            }
+
+            .chat-timer {
+                font-size: 12px;
+                padding: 4px 8px;
+                min-width: 44px;
+            }
+
+            .user-count-badge {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+
+            .chat-title {
+                font-size: 18px;
+            }
+
+            .voting-section {
+                padding-bottom: calc(32px + env(safe-area-inset-bottom));
+            }
+
+            .winner-section {
+                padding-bottom: calc(24px + env(safe-area-inset-bottom));
+            }
+
+            .winner-card {
+                max-width: 280px;
+                padding: 28px 32px;
+            }
+
+            .winner-title {
+                font-size: 28px;
+                margin-bottom: 28px;
+            }
+
+            .winner-name {
+                font-size: 26px;
+            }
+
+            .voting-timer-number {
+                font-size: 44px;
+            }
+
+            .voting-timer-label {
+                font-size: 10px;
+                letter-spacing: 1px;
+            }
+
+            .voting-timer-container {
+                margin: 8px 0 16px;
+            }
+
+            .voting-title {
+                font-size: 20px;
+            }
+
+            .voting-subtitle {
+                font-size: 12px;
+            }
+
+            .voting-header {
+                margin-bottom: 12px;
+            }
+
+            .voting-section {
+                padding: 8px 20px 28px;
+            }
+
+            .start-over-btn {
+                padding: 14px 36px;
+                font-size: 16px;
+                margin-top: 28px;
+            }
+
+            /* Ensure proper scrolling on iOS */
+            .chat-section,
+            .voting-section,
+            .winner-section {
+                position: relative;
+            }
+        }
+
+        @media (max-height: 700px) {
+
+            .login-section,
+            .waiting-section {
+                padding: 24px 28px;
+            }
+
+            .login-logo {
+                width: 100px;
+                height: 100px;
+                font-size: 52px;
+            }
+        }
+
+        .nickname-message {
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .nickname-highlight {
+            color: #3AB795;
+            font-weight: 700;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="mobile-container">
+        <div class="mobile-screen">
+            <div class="content-area">
+                <!-- Connection Status Banner -->
+                <div id="connectionStatus" class="connection-status" style="display: none;"></div>
+
+                <!-- Login Section -->
+                <div class="login-section" id="loginSection">
+                    <svg class="login-illustration" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <filter id="sketch">
+                                <feTurbulence baseFrequency="0.03" numOctaves="3" result="turbulence" seed="1" />
+                                <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="2" />
+                            </filter>
+                        </defs>
+                        <g filter="url(#sketch)">
+                            <circle cx="50" cy="80" r="22" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                stroke-linecap="round" />
+                            <circle cx="44" cy="77" r="2.5" fill="#3AB795" />
+                            <circle cx="56" cy="77" r="2.5" fill="#3AB795" />
+                            <path d="M 44 88 Q 50 92 56 88" stroke="#3AB795" stroke-width="2.5" fill="none"
+                                stroke-linecap="round" />
+                            <path
+                                d="M 50 102 L 50 150 M 50 120 L 30 135 M 50 120 L 70 135 M 50 150 L 35 180 M 50 150 L 65 180"
+                                stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+                        <g filter="url(#sketch)">
+                            <ellipse cx="100" cy="95" rx="20" ry="24" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                stroke-linecap="round" />
+                            <circle cx="94" cy="92" r="2.5" fill="#3AB795" />
+                            <circle cx="106" cy="92" r="2.5" fill="#3AB795" />
+                            <ellipse cx="100" cy="102" rx="4" ry="6" fill="none" stroke="#3AB795" stroke-width="2" />
+                            <path
+                                d="M 100 119 L 100 165 M 100 135 L 80 145 M 100 135 L 120 145 M 100 165 L 85 195 M 100 165 L 115 195"
+                                stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                            <path d="M 85 78 Q 80 70 88 68 Q 100 65 112 68 Q 118 70 115 78" stroke="#2e9175"
+                                stroke-width="2.5" fill="none" stroke-linecap="round" />
+                        </g>
+                        <g filter="url(#sketch)">
+                            <rect x="135" y="60" width="30" height="32" rx="4" fill="none" stroke="#FFCF56"
+                                stroke-width="4" stroke-linecap="round" />
+                            <rect x="140" y="70" width="6" height="8" rx="1" fill="#FFCF56" opacity="0.8" />
+                            <rect x="154" y="70" width="6" height="8" rx="1" fill="#FFCF56" opacity="0.8" />
+                            <line x1="143" y1="84" x2="157" y2="84" stroke="#FFCF56" stroke-width="3"
+                                stroke-linecap="round" />
+                            <line x1="150" y1="60" x2="150" y2="48" stroke="#FFCF56" stroke-width="3"
+                                stroke-linecap="round" />
+                            <circle cx="150" cy="45" r="4" fill="none" stroke="#FFCF56" stroke-width="3">
+                                <animate attributeName="r" values="4;6;4" dur="2s" repeatCount="indefinite" />
+                            </circle>
+                            <path
+                                d="M 150 92 L 150 150 M 150 110 L 130 125 M 150 110 L 170 125 M 150 150 L 135 180 M 150 150 L 165 180"
+                                stroke="#FFCF56" stroke-width="4" stroke-linecap="round" />
+                            <path d="M 145 115 L 145 125 L 140 125" stroke="#FFCF56" stroke-width="2" fill="none"
+                                opacity="0.6" />
+                            <circle cx="140" cy="125" r="1.5" fill="#FFCF56" opacity="0.6" />
+                            <path d="M 155 120 L 155 130 L 160 130" stroke="#FFCF56" stroke-width="2" fill="none"
+                                opacity="0.6" />
+                            <circle cx="160" cy="130" r="1.5" fill="#FFCF56" opacity="0.6" />
+                        </g>
+                        <g filter="url(#sketch)">
+                            <circle cx="200" cy="90" r="21" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                stroke-linecap="round" />
+                            <line x1="193" y1="87" x2="193" y2="91" stroke="#3AB795" stroke-width="2.5"
+                                stroke-linecap="round" />
+                            <line x1="207" y1="87" x2="207" y2="91" stroke="#3AB795" stroke-width="2.5"
+                                stroke-linecap="round" />
+                            <path d="M 190 95 Q 200 103 210 95" stroke="#3AB795" stroke-width="2.5" fill="none"
+                                stroke-linecap="round" />
+                            <path
+                                d="M 200 111 L 200 160 M 200 130 L 180 140 M 200 130 L 220 140 M 200 160 L 185 190 M 200 160 L 215 190"
+                                stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                        </g>
+                        <g filter="url(#sketch)">
+                            <path d="M 250 70 Q 240 65 240 80 Q 240 100 250 102 Q 260 100 260 80 Q 260 65 250 70 Z"
+                                fill="none" stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                            <circle cx="246" cy="82" r="2.5" fill="#3AB795" />
+                            <circle cx="254" cy="82" r="2.5" fill="#3AB795" />
+                            <circle cx="250" cy="92" r="4" fill="none" stroke="#3AB795" stroke-width="2.5" />
+                            <path
+                                d="M 250 102 L 250 155 M 250 125 L 230 140 M 250 125 L 270 140 M 250 155 L 235 185 M 250 155 L 265 185"
+                                stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                            <path
+                                d="M 240 70 L 235 62 M 245 68 L 243 58 M 250 67 L 250 56 M 255 68 L 257 58 M 260 70 L 265 62"
+                                stroke="#2e9175" stroke-width="2.5" stroke-linecap="round" />
+                        </g>
+                    </svg>
+
+                    <h1 class="login-title">
+                        <span class="ai-text">AI</span> <span class="among-us-text">Among Us</span>
+                    </h1>
+
+                    <div class="input-group">
+                        <input type="email" id="emailInput" placeholder="Enter your email" maxlength="50"
+                            onkeypress="if(event.key === 'Enter') joinLobby()">
+                    </div>
+
+                    <button class="btn-primary" onclick="joinLobby()" id="joinButton">Join</button>
+
+                    <div class="how-it-works" onclick="showHowItWorks()">How the game works?</div>
+                </div>
+
+                <!-- Waiting Section -->
+                <div class="waiting-section" id="waitingSection">
+                    <!-- Header with Logo and Title -->
+                    <div class="waiting-header">
+                        <svg class="waiting-header-logo" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <filter id="sketch2">
+                                    <feTurbulence baseFrequency="0.03" numOctaves="3" result="turbulence" seed="1" />
+                                    <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="2" />
+                                </filter>
+                            </defs>
+                            <g filter="url(#sketch2)">
+                                <circle cx="50" cy="80" r="22" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                    stroke-linecap="round" />
+                                <circle cx="44" cy="77" r="2.5" fill="#3AB795" />
+                                <circle cx="56" cy="77" r="2.5" fill="#3AB795" />
+                                <path d="M 44 88 Q 50 92 56 88" stroke="#3AB795" stroke-width="2.5" fill="none"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M 50 102 L 50 150 M 50 120 L 30 135 M 50 120 L 70 135 M 50 150 L 35 180 M 50 150 L 65 180"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </g>
+                            <g filter="url(#sketch2)">
+                                <ellipse cx="100" cy="95" rx="20" ry="24" fill="none" stroke="#3AB795"
+                                    stroke-width="3.5" stroke-linecap="round" />
+                                <circle cx="94" cy="92" r="2.5" fill="#3AB795" />
+                                <circle cx="106" cy="92" r="2.5" fill="#3AB795" />
+                                <ellipse cx="100" cy="102" rx="4" ry="6" fill="none" stroke="#3AB795"
+                                    stroke-width="2" />
+                                <path
+                                    d="M 100 119 L 100 165 M 100 135 L 80 145 M 100 135 L 120 145 M 100 165 L 85 195 M 100 165 L 115 195"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <path d="M 85 78 Q 80 70 88 68 Q 100 65 112 68 Q 118 70 115 78" stroke="#2e9175"
+                                    stroke-width="2.5" fill="none" stroke-linecap="round" />
+                            </g>
+                            <g filter="url(#sketch2)">
+                                <rect x="135" y="60" width="30" height="32" rx="4" fill="none" stroke="#FFCF56"
+                                    stroke-width="4" stroke-linecap="round" />
+                                <rect x="140" y="70" width="6" height="8" rx="1" fill="#FFCF56" opacity="0.8" />
+                                <rect x="154" y="70" width="6" height="8" rx="1" fill="#FFCF56" opacity="0.8" />
+                                <line x1="143" y1="84" x2="157" y2="84" stroke="#FFCF56" stroke-width="3"
+                                    stroke-linecap="round" />
+                                <line x1="150" y1="60" x2="150" y2="48" stroke="#FFCF56" stroke-width="3"
+                                    stroke-linecap="round" />
+                                <circle cx="150" cy="45" r="4" fill="none" stroke="#FFCF56" stroke-width="3">
+                                    <animate attributeName="r" values="4;6;4" dur="2s" repeatCount="indefinite" />
+                                </circle>
+                                <path
+                                    d="M 150 92 L 150 150 M 150 110 L 130 125 M 150 110 L 170 125 M 150 150 L 135 180 M 150 150 L 165 180"
+                                    stroke="#FFCF56" stroke-width="4" stroke-linecap="round" />
+                                <path d="M 145 115 L 145 125 L 140 125" stroke="#FFCF56" stroke-width="2" fill="none"
+                                    opacity="0.6" />
+                                <circle cx="140" cy="125" r="1.5" fill="#FFCF56" opacity="0.6" />
+                                <path d="M 155 120 L 155 130 L 160 130" stroke="#FFCF56" stroke-width="2" fill="none"
+                                    opacity="0.6" />
+                                <circle cx="160" cy="130" r="1.5" fill="#FFCF56" opacity="0.6" />
+                            </g>
+                            <g filter="url(#sketch2)">
+                                <circle cx="200" cy="90" r="21" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                    stroke-linecap="round" />
+                                <line x1="193" y1="87" x2="193" y2="91" stroke="#3AB795" stroke-width="2.5"
+                                    stroke-linecap="round" />
+                                <line x1="207" y1="87" x2="207" y2="91" stroke="#3AB795" stroke-width="2.5"
+                                    stroke-linecap="round" />
+                                <path d="M 190 95 Q 200 103 210 95" stroke="#3AB795" stroke-width="2.5" fill="none"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M 200 111 L 200 160 M 200 130 L 180 140 M 200 130 L 220 140 M 200 160 L 185 190 M 200 160 L 215 190"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                            </g>
+                            <g filter="url(#sketch2)">
+                                <path d="M 250 70 Q 240 65 240 80 Q 240 100 250 102 Q 260 100 260 80 Q 260 65 250 70 Z"
+                                    fill="none" stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <circle cx="246" cy="82" r="2.5" fill="#3AB795" />
+                                <circle cx="254" cy="82" r="2.5" fill="#3AB795" />
+                                <circle cx="250" cy="92" r="4" fill="none" stroke="#3AB795" stroke-width="2.5" />
+                                <path
+                                    d="M 250 102 L 250 155 M 250 125 L 230 140 M 250 125 L 270 140 M 250 155 L 235 185 M 250 155 L 265 185"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <path
+                                    d="M 240 70 L 235 62 M 245 68 L 243 58 M 250 67 L 250 56 M 255 68 L 257 58 M 260 70 L 265 62"
+                                    stroke="#2e9175" stroke-width="2.5" stroke-linecap="round" />
+                            </g>
+                        </svg>
+                        <h2 class="waiting-header-title">
+                            <span class="ai-text">AI</span> <span class="among-us-text">Among Us</span>
+                        </h2>
+                    </div>
+                    <div class="nickname-message">Your nickname is <span id="userNicknameDisplay"
+                            class="nickname-highlight"></span></div>
+                    <div class="lobby-animation">
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring"></div>
+                        <div class="pulse-ring"></div>
+                    </div>
+
+                    <div class="waiting-title">Assembling Players<span class="loading-dots"></span></div>
+
+
+                    <div class="players-card">
+                        <h3 class="players-header">Players (<span id="waitingUserCount">0/5</span>)</h3>
+                        <div id="waitingUsersList"></div>
+                    </div>
+
+                    <p class="waiting-message" id="waitingMessage">The hunt begins when all 5 detectives arrive...</p>
+                </div>
+
+
+                <!-- Countdown Section -->
+                <div class="waiting-section" id="countdownSection">
+                    <div class="waiting-header">
+                        <svg class="waiting-header-logo" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <filter id="sketch4">
+                                    <feTurbulence baseFrequency="0.03" numOctaves="3" result="turbulence" seed="1" />
+                                    <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="2" />
+                                </filter>
+                            </defs>
+                            <g filter="url(#sketch4)">
+                                <circle cx="50" cy="80" r="22" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                    stroke-linecap="round" />
+                                <circle cx="44" cy="77" r="2.5" fill="#3AB795" />
+                                <circle cx="56" cy="77" r="2.5" fill="#3AB795" />
+                                <path d="M 44 88 Q 50 92 56 88" stroke="#3AB795" stroke-width="2.5" fill="none"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M 50 102 L 50 150 M 50 120 L 30 135 M 50 120 L 70 135 M 50 150 L 35 180 M 50 150 L 65 180"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </g>
+                            <g filter="url(#sketch4)">
+                                <ellipse cx="100" cy="95" rx="20" ry="24" fill="none" stroke="#3AB795"
+                                    stroke-width="3.5" stroke-linecap="round" />
+                                <circle cx="94" cy="92" r="2.5" fill="#3AB795" />
+                                <circle cx="106" cy="92" r="2.5" fill="#3AB795" />
+                                <ellipse cx="100" cy="102" rx="4" ry="6" fill="none" stroke="#3AB795"
+                                    stroke-width="2" />
+                                <path
+                                    d="M 100 119 L 100 165 M 100 135 L 80 145 M 100 135 L 120 145 M 100 165 L 85 195 M 100 165 L 115 195"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <path d="M 85 78 Q 80 70 88 68 Q 100 65 112 68 Q 118 70 115 78" stroke="#2e9175"
+                                    stroke-width="2.5" fill="none" stroke-linecap="round" />
+                            </g>
+                            <g filter="url(#sketch4)">
+                                <rect x="135" y="60" width="30" height="32" rx="4" fill="none" stroke="#FFCF56"
+                                    stroke-width="4" stroke-linecap="round" />
+                                <rect x="140" y="70" width="6" height="8" rx="1" fill="#FFCF56" opacity="0.8" />
+                                <rect x="154" y="70" width="6" height="8" rx="1" fill="#FFCF56" opacity="0.8" />
+                                <line x1="143" y1="84" x2="157" y2="84" stroke="#FFCF56" stroke-width="3"
+                                    stroke-linecap="round" />
+                                <line x1="150" y1="60" x2="150" y2="48" stroke="#FFCF56" stroke-width="3"
+                                    stroke-linecap="round" />
+                                <circle cx="150" cy="45" r="4" fill="none" stroke="#FFCF56" stroke-width="3">
+                                    <animate attributeName="r" values="4;6;4" dur="2s" repeatCount="indefinite" />
+                                </circle>
+                                <path
+                                    d="M 150 92 L 150 150 M 150 110 L 130 125 M 150 110 L 170 125 M 150 150 L 135 180 M 150 150 L 165 180"
+                                    stroke="#FFCF56" stroke-width="4" stroke-linecap="round" />
+                                <path d="M 145 115 L 145 125 L 140 125" stroke="#FFCF56" stroke-width="2" fill="none"
+                                    opacity="0.6" />
+                                <circle cx="140" cy="125" r="1.5" fill="#FFCF56" opacity="0.6" />
+                                <path d="M 155 120 L 155 130 L 160 130" stroke="#FFCF56" stroke-width="2" fill="none"
+                                    opacity="0.6" />
+                                <circle cx="160" cy="130" r="1.5" fill="#FFCF56" opacity="0.6" />
+                            </g>
+                            <g filter="url(#sketch4)">
+                                <circle cx="200" cy="90" r="21" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                    stroke-linecap="round" />
+                                <line x1="193" y1="87" x2="193" y2="91" stroke="#3AB795" stroke-width="2.5"
+                                    stroke-linecap="round" />
+                                <line x1="207" y1="87" x2="207" y2="91" stroke="#3AB795" stroke-width="2.5"
+                                    stroke-linecap="round" />
+                                <path d="M 190 95 Q 200 103 210 95" stroke="#3AB795" stroke-width="2.5" fill="none"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M 200 111 L 200 160 M 200 130 L 180 140 M 200 130 L 220 140 M 200 160 L 185 190 M 200 160 L 215 190"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                            </g>
+                            <g filter="url(#sketch4)">
+                                <path d="M 250 70 Q 240 65 240 80 Q 240 100 250 102 Q 260 100 260 80 Q 260 65 250 70 Z"
+                                    fill="none" stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <circle cx="246" cy="82" r="2.5" fill="#3AB795" />
+                                <circle cx="254" cy="82" r="2.5" fill="#3AB795" />
+                                <circle cx="250" cy="92" r="4" fill="none" stroke="#3AB795" stroke-width="2.5" />
+                                <path
+                                    d="M 250 102 L 250 155 M 250 125 L 230 140 M 250 125 L 270 140 M 250 155 L 235 185 M 250 155 L 265 185"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <path
+                                    d="M 240 70 L 235 62 M 245 68 L 243 58 M 250 67 L 250 56 M 255 68 L 257 58 M 260 70 L 265 62"
+                                    stroke="#2e9175" stroke-width="2.5" stroke-linecap="round" />
+                            </g>
+                        </svg>
+                        <h2 class="waiting-header-title">
+                            <span class="ai-text">AI</span> <span class="among-us-text">Among Us</span>
+                        </h2>
+                    </div>
+
+                    <div class="countdown-container">
+                        <div class="countdown-label">GAME STARTING IN</div>
+                        <div class="countdown-number" id="countdownNumber">10</div>
+                    </div>
+
+                    <div class="players-card">
+                        <h3 class="players-header">Players Ready (<span id="countdownUserCount">5/5</span>)</h3>
+                        <div id="countdownUsersList"></div>
+                    </div>
+                </div>
+
+                <!-- Chat Section -->
+                <div class="chat-section" id="chatSection">
+                    <div class="chat-header">
+                        <h3 class="chat-title">Chat Room</h3>
+                        <div class="chat-header-right">
+                            <div class="chat-timer" id="chatTimer">00:00</div>
+                            <div class="user-count-badge" id="sidebarUserCount">0/5</div>
+                        </div>
+                    </div>
+                    <div class="topic-banner" id="topicBanner" style="display: none;">
+                        <div class="topic-icon">💭</div>
+                        <div class="topic-content">
+                            <div class="topic-label">DISCUSSION STARTER</div>
+                            <div class="topic-text" id="topicText"></div>
+                        </div>
+                    </div>
+                    <div class="messages-container" id="messages"></div>
+                    <div class="chat-input-area">
+                        <input type="text" id="messageInput" placeholder="Type your message..."
+                            onkeypress="if(event.key === 'Enter') sendMessage()">
+                        <button class="btn-send" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+
+                <!-- Voting Section -->
+                <div class="voting-section" id="votingSection">
+                    <!-- Header with Logo and Title -->
+                    <div class="waiting-header">
+                        <svg class="waiting-header-logo" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <filter id="sketch5">
+                                    <feTurbulence baseFrequency="0.03" numOctaves="3" result="turbulence" seed="1" />
+                                    <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="2" />
+                                </filter>
+                            </defs>
+                            <g filter="url(#sketch5)">
+                                <circle cx="50" cy="80" r="22" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                    stroke-linecap="round" />
+                                <circle cx="44" cy="77" r="2.5" fill="#3AB795" />
+                                <circle cx="56" cy="77" r="2.5" fill="#3AB795" />
+                                <path d="M 44 88 Q 50 92 56 88" stroke="#3AB795" stroke-width="2.5" fill="none"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M 50 102 L 50 150 M 50 120 L 30 135 M 50 120 L 70 135 M 50 150 L 35 180 M 50 150 L 65 180"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </g>
+                            <g filter="url(#sketch5)">
+                                <ellipse cx="100" cy="95" rx="20" ry="24" fill="none" stroke="#3AB795"
+                                    stroke-width="3.5" stroke-linecap="round" />
+                                <circle cx="94" cy="92" r="2.5" fill="#3AB795" />
+                                <circle cx="106" cy="92" r="2.5" fill="#3AB795" />
+                                <ellipse cx="100" cy="102" rx="4" ry="6" fill="none" stroke="#3AB795"
+                                    stroke-width="2" />
+                                <path
+                                    d="M 100 119 L 100 165 M 100 135 L 80 145 M 100 135 L 120 145 M 100 165 L 85 195 M 100 165 L 115 195"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <path d="M 85 78 Q 80 70 88 68 Q 100 65 112 68 Q 118 70 115 78" stroke="#2e9175"
+                                    stroke-width="2.5" fill="none" stroke-linecap="round" />
+                            </g>
+                            <g filter="url(#sketch5)">
+                                <rect x="135" y="60" width="30" height="32" rx="4" fill="none" stroke="#FFCF56"
+                                    stroke-width="4" stroke-linecap="round" />
+                                <rect x="140" y="70" width="6" height="8" rx="1" fill="#FFCF56" opacity="0.8" />
+                                <rect x="154" y="70" width="6" height="8" rx="1" fill="#FFCF56" opacity="0.8" />
+                                <line x1="143" y1="84" x2="157" y2="84" stroke="#FFCF56" stroke-width="3"
+                                    stroke-linecap="round" />
+                                <line x1="150" y1="60" x2="150" y2="48" stroke="#FFCF56" stroke-width="3"
+                                    stroke-linecap="round" />
+                                <circle cx="150" cy="45" r="4" fill="none" stroke="#FFCF56" stroke-width="3">
+                                    <animate attributeName="r" values="4;6;4" dur="2s" repeatCount="indefinite" />
+                                </circle>
+                                <path
+                                    d="M 150 92 L 150 150 M 150 110 L 130 125 M 150 110 L 170 125 M 150 150 L 135 180 M 150 150 L 165 180"
+                                    stroke="#FFCF56" stroke-width="4" stroke-linecap="round" />
+                                <path d="M 145 115 L 145 125 L 140 125" stroke="#FFCF56" stroke-width="2" fill="none"
+                                    opacity="0.6" />
+                                <circle cx="140" cy="125" r="1.5" fill="#FFCF56" opacity="0.6" />
+                                <path d="M 155 120 L 155 130 L 160 130" stroke="#FFCF56" stroke-width="2" fill="none"
+                                    opacity="0.6" />
+                                <circle cx="160" cy="130" r="1.5" fill="#FFCF56" opacity="0.6" />
+                            </g>
+                            <g filter="url(#sketch5)">
+                                <circle cx="200" cy="90" r="21" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                    stroke-linecap="round" />
+                                <line x1="193" y1="87" x2="193" y2="91" stroke="#3AB795" stroke-width="2.5"
+                                    stroke-linecap="round" />
+                                <line x1="207" y1="87" x2="207" y2="91" stroke="#3AB795" stroke-width="2.5"
+                                    stroke-linecap="round" />
+                                <path d="M 190 95 Q 200 103 210 95" stroke="#3AB795" stroke-width="2.5" fill="none"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M 200 111 L 200 160 M 200 130 L 180 140 M 200 130 L 220 140 M 200 160 L 185 190 M 200 160 L 215 190"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                            </g>
+                            <g filter="url(#sketch5)">
+                                <path d="M 250 70 Q 240 65 240 80 Q 240 100 250 102 Q 260 100 260 80 Q 260 65 250 70 Z"
+                                    fill="none" stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <circle cx="246" cy="82" r="2.5" fill="#3AB795" />
+                                <circle cx="254" cy="82" r="2.5" fill="#3AB795" />
+                                <circle cx="250" cy="92" r="4" fill="none" stroke="#3AB795" stroke-width="2.5" />
+                                <path
+                                    d="M 250 102 L 250 155 M 250 125 L 230 140 M 250 125 L 270 140 M 250 155 L 235 185 M 250 155 L 265 185"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <path
+                                    d="M 240 70 L 235 62 M 245 68 L 243 58 M 250 67 L 250 56 M 255 68 L 257 58 M 260 70 L 265 62"
+                                    stroke="#2e9175" stroke-width="2.5" stroke-linecap="round" />
+                            </g>
+                        </svg>
+                        <h2 class="waiting-header-title">
+                            <span class="ai-text">AI</span> <span class="among-us-text">Among Us</span>
+                        </h2>
+                    </div>
+
+                    <div class="voting-timer-container">
+                        <div class="voting-timer-label">TIME REMAINING</div>
+                        <div class="voting-timer-number" id="votingTimer">60</div>
+                    </div>
+
+                    <div class="voting-header">
+                        <div class="voting-title">Cast Your Vote</div>
+                        <div class="voting-subtitle">Who do you think is the AI?</div>
+                    </div>
+
+                    <div class="voting-banner" id="votingStatusBanner">
+                        Select a player to vote for
+                    </div>
+
+                    <div class="voting-options" id="votingOptions">
+                        <!-- Options populated by JS -->
+                    </div>
+
+                    <button class="btn-primary btn-vote" id="voteButton" onclick="submitVote()" disabled>
+                        Submit Vote
+                    </button>
+
+                    <div class="vote-submitted-card" id="voteSubmitted" style="display: none;">
+                        ✓ Your vote has been recorded
+                    </div>
+                </div>
+
+                <!-- Winner/Results Section -->
+                <div class="winner-section" id="winnerSection">
+                    <!-- Header with Logo and Title -->
+                    <div class="waiting-header">
+                        <svg class="waiting-header-logo" viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <filter id="sketch6">
+                                    <feTurbulence baseFrequency="0.03" numOctaves="3" result="turbulence" seed="1" />
+                                    <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="2" />
+                                </filter>
+                            </defs>
+                            <g filter="url(#sketch6)">
+                                <circle cx="50" cy="80" r="22" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                    stroke-linecap="round" />
+                                <circle cx="44" cy="77" r="2.5" fill="#3AB795" />
+                                <circle cx="56" cy="77" r="2.5" fill="#3AB795" />
+                                <path d="M 44 88 Q 50 92 56 88" stroke="#3AB795" stroke-width="2.5" fill="none"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M 50 102 L 50 150 M 50 120 L 30 135 M 50 120 L 70 135 M 50 150 L 35 180 M 50 150 L 65 180"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </g>
+                            <g filter="url(#sketch6)">
+                                <ellipse cx="100" cy="95" rx="20" ry="24" fill="none" stroke="#3AB795"
+                                    stroke-width="3.5" stroke-linecap="round" />
+                                <circle cx="94" cy="92" r="2.5" fill="#3AB795" />
+                                <circle cx="106" cy="92" r="2.5" fill="#3AB795" />
+                                <ellipse cx="100" cy="102" rx="4" ry="6" fill="none" stroke="#3AB795"
+                                    stroke-width="2" />
+                                <path
+                                    d="M 100 119 L 100 165 M 100 135 L 80 145 M 100 135 L 120 145 M 100 165 L 85 195 M 100 165 L 115 195"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <path d="M 85 78 Q 80 70 88 68 Q 100 65 112 68 Q 118 70 115 78" stroke="#2e9175"
+                                    stroke-width="2.5" fill="none" stroke-linecap="round" />
+                            </g>
+                            <g filter="url(#sketch6)">
+                                <rect x="135" y="60" width="30" height="32" rx="4" fill="none" stroke="#FFCF56"
+                                    stroke-width="4" stroke-linecap="round" />
+                                <rect x="140" y="70" width="6" height="8" rx="1" fill="#FFCF56" opacity="0.8" />
+                                <rect x="154" y="70" width="6" height="8" rx="1" fill="#FFCF56" opacity="0.8" />
+                                <line x1="143" y1="84" x2="157" y2="84" stroke="#FFCF56" stroke-width="3"
+                                    stroke-linecap="round" />
+                                <line x1="150" y1="60" x2="150" y2="48" stroke="#FFCF56" stroke-width="3"
+                                    stroke-linecap="round" />
+                                <circle cx="150" cy="45" r="4" fill="none" stroke="#FFCF56" stroke-width="3">
+                                    <animate attributeName="r" values="4;6;4" dur="2s" repeatCount="indefinite" />
+                                </circle>
+                                <path
+                                    d="M 150 92 L 150 150 M 150 110 L 130 125 M 150 110 L 170 125 M 150 150 L 135 180 M 150 150 L 165 180"
+                                    stroke="#FFCF56" stroke-width="4" stroke-linecap="round" />
+                                <path d="M 145 115 L 145 125 L 140 125" stroke="#FFCF56" stroke-width="2" fill="none"
+                                    opacity="0.6" />
+                                <circle cx="140" cy="125" r="1.5" fill="#FFCF56" opacity="0.6" />
+                                <path d="M 155 120 L 155 130 L 160 130" stroke="#FFCF56" stroke-width="2" fill="none"
+                                    opacity="0.6" />
+                                <circle cx="160" cy="130" r="1.5" fill="#FFCF56" opacity="0.6" />
+                            </g>
+                            <g filter="url(#sketch6)">
+                                <circle cx="200" cy="90" r="21" fill="none" stroke="#3AB795" stroke-width="3.5"
+                                    stroke-linecap="round" />
+                                <line x1="193" y1="87" x2="193" y2="91" stroke="#3AB795" stroke-width="2.5"
+                                    stroke-linecap="round" />
+                                <line x1="207" y1="87" x2="207" y2="91" stroke="#3AB795" stroke-width="2.5"
+                                    stroke-linecap="round" />
+                                <path d="M 190 95 Q 200 103 210 95" stroke="#3AB795" stroke-width="2.5" fill="none"
+                                    stroke-linecap="round" />
+                                <path
+                                    d="M 200 111 L 200 160 M 200 130 L 180 140 M 200 130 L 220 140 M 200 160 L 185 190 M 200 160 L 215 190"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                            </g>
+                            <g filter="url(#sketch6)">
+                                <path d="M 250 70 Q 240 65 240 80 Q 240 100 250 102 Q 260 100 260 80 Q 260 65 250 70 Z"
+                                    fill="none" stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <circle cx="246" cy="82" r="2.5" fill="#3AB795" />
+                                <circle cx="254" cy="82" r="2.5" fill="#3AB795" />
+                                <circle cx="250" cy="92" r="4" fill="none" stroke="#3AB795" stroke-width="2.5" />
+                                <path
+                                    d="M 250 102 L 250 155 M 250 125 L 230 140 M 250 125 L 270 140 M 250 155 L 235 185 M 250 155 L 265 185"
+                                    stroke="#3AB795" stroke-width="3.5" stroke-linecap="round" />
+                                <path
+                                    d="M 240 70 L 235 62 M 245 68 L 243 58 M 250 67 L 250 56 M 255 68 L 257 58 M 260 70 L 265 62"
+                                    stroke="#2e9175" stroke-width="2.5" stroke-linecap="round" />
+                            </g>
+                        </svg>
+                        <h2 class="waiting-header-title">
+                            <span class="ai-text">AI</span> <span class="among-us-text">Among Us</span>
+                        </h2>
+                    </div>
+
+                    <div class="winner-title" id="winnerTitle">Game Over!</div>
+
+                    <div class="winner-card">
+                        <div class="winner-label">THE WINNER IS</div>
+                        <div class="winner-name" id="winnerName">Loading...</div>
+                    </div>
+
+                    <button class="start-over-btn" onclick="startOver()">
+                        Start Over
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Modal -->
+    <div class="modal-overlay" id="howItWorksModal">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeModal()">×</div>
+
+            <div class="modal-header">
+                <div class="modal-icon">🎮</div>
+                <h2 class="modal-title">How to Play</h2>
+                <p class="modal-subtitle">Spot the AI among humans!</p>
+            </div>
+
+            <div class="modal-steps">
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">Join the Lobby</div>
+                        <div class="step-description">Five players enter the game. Enter your email and wait for others
+                            to join.</div>
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <div class="step-title">One AI Among You</div>
+                        <div class="step-description">One player is secretly an AI bot. It could be anyone!</div>
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <div class="step-title">Chat for 5 Minutes</div>
+                        <div class="step-description">Discuss, ask questions, and observe behaviors. Try to figure out
+                            who's the AI.</div>
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <div class="step-title">Cast Your Vote</div>
+                        <div class="step-description">When time's up, vote for who you think is the AI.</div>
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <div class="step-title">Win!</div>
+                        <div class="step-description">If you correctly identify the AI, you win. Can you outsmart the
+                            machine?</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <div class="modal-cta">Ready to play?</div>
+                <button class="btn-got-it" onclick="closeModal()">Got It!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws;
+        let userEmail;
+        let lobbyID;
+        let userNickname;
+        let websocketUrl;
+        let nicknameMap = {};
+        let selectedVote = null;
+        let hasVoted = false;
+        let votingTimerInterval = null;
+        let chatTimerInterval = null;
+
+        // Initial status fetch only (no polling!)
+        async function updateLobbyStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                if (data.message) {
+                    // Handle "No active lobby" or similar if needed
+                } else {
+                    if (data.current_users !== undefined) {
+                        updateAllUserCounts(data.current_users);
+                    }
+                }
+            } catch (error) {
+                console.log('Status check failed:', error);
+            }
+        }
+
+        function showHowItWorks() {
+            document.getElementById('howItWorksModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('howItWorksModal').classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function (event) {
+            const modal = document.getElementById('howItWorksModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        function updateAllUserCounts(count) {
+            const els = ['waitingUserCount', 'sidebarUserCount', 'countdownUserCount'];
+            els.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = `${count}/5`;
+            });
+        }
+
+        async function joinLobby() {
+            const email = document.getElementById('emailInput').value.trim();
+
+            if (!email) {
+                showError('Please enter your email');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError('Please enter a valid email address');
+                return;
+            }
+
+            const button = document.getElementById('joinButton');
+            button.textContent = 'Joining...';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    userEmail = data.email;
+                    lobbyID = data.lobby_id;
+                    userNickname = data.nickname;
+                    websocketUrl = data.websocket_url;
+
+                    console.log('✅ Login successful');
+                    console.log('🎭 Nickname:', userNickname);
+
+                    document.getElementById('userNicknameDisplay').textContent = userNickname;
+
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('waitingSection').classList.add('active');
+
+                    if (data.message.includes('Reconnecting')) {
+                        document.getElementById('waitingMessage').textContent = data.message;
+                    }
+
+                    connectWebSocket();
+                } else {
+                    showError(data.message);
+                    button.textContent = 'Join';
+                    button.disabled = false;
+                }
+            } catch (error) {
+                showError('Failed to connect. Please try again.');
+                console.error('Error:', error);
+                button.textContent = 'Join';
+                button.disabled = false;
+            }
+        }
+
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws?email=${encodeURIComponent(userEmail)}&lobby_id=${encodeURIComponent(lobbyID)}`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => console.log('✅ WebSocket connected');
+
+            ws.onmessage = (event) => {
+                try {
+                    const message = JSON.parse(event.data);
+                    handleMessage(message);
+                } catch (error) {
+                    console.error('Error parsing message:', error);
+                }
+            };
+
+            ws.onerror = (error) => console.error('❌ WebSocket error:', error);
+
+            ws.onclose = () => {
+                showConnectionStatus('Disconnected from game', 'disconnected');
+                setTimeout(() => {
+                    document.getElementById('chatSection').classList.remove('active');
+                    document.getElementById('votingSection').classList.remove('active');
+                    document.getElementById('waitingSection').classList.remove('active');
+                    document.getElementById('loginSection').style.display = 'flex';
+                    document.getElementById('joinButton').textContent = 'Join';
+                    document.getElementById('joinButton').disabled = false;
+                }, 2000);
+            };
+        }
+
+        function handleMessage(message) {
+            if (message.nickname_list) {
+                nicknameMap = message.nickname_list;
+            }
+
+            if (message.user_count !== undefined) {
+                updateAllUserCounts(message.user_count);
+            }
+
+            if (message.user_list && message.user_list.length > 0) {
+                updateWaitingUsersList(message.user_list);
+            }
+
+            if (message.type === 'system_action') {
+                handleSystemAction(message);
+            } else if (message.type === 'message') {
+                displayChatMessage(message);
+            }
+        }
+
+        let countdownInterval = null;
+        let isCountdownActive = false;
+
+        function handleSystemAction(message) {
+            switch (message.system_action) {
+                case 'welcome':
+                    displayMessage(message, 'welcome');
+                    showConnectionStatus('Connected to game', 'connected');
+
+                    // Display topic banner if topic is present
+                    if (message.topic) {
+                        const topicBanner = document.getElementById('topicBanner');
+                        const topicText = document.getElementById('topicText');
+                        if (topicBanner && topicText) {
+                            topicText.textContent = message.topic;
+                            topicBanner.style.display = 'flex';
+                        }
+                    }
+
+                    console.log("👋 Welcome! Count:", message.user_count);
+                    if (message.user_count >= 5 && !isCountdownActive) {
+                        console.log("Triggering countdown (welcome)...");
+                        setTimeout(() => startCountdown(), 500);
+                    }
+                    break;
+
+                case 'user_joined':
+                    displayMessage(message, 'user-joined');
+                    console.log("👤 Joined! Count:", message.user_count);
+                    if (message.user_count >= 5 && !isCountdownActive) {
+                        console.log("Triggering countdown (join)...");
+                        setTimeout(() => startCountdown(), 500);
+                    }
+                    break;
+
+                case 'user_left':
+                    displayMessage(message, 'user-left');
+                    if (isCountdownActive && message.user_count < 5) {
+                        console.log("🚫 User left during countdown! Aborting...");
+                        stopCountdown();
+                    }
+                    break;
+
+                case 'voting_start':
+                    displayMessage(message, 'system');
+                    showVotingScreen(message.user_list);
+                    break;
+
+                case 'voting_status':
+                    displayMessage(message, 'voting-status');
+                    updateVotingStatus(message.votes_count, message.max_users);
+                    break;
+
+                case 'voting_result':
+                    displayMessage(message, 'voting-result');
+                    showWinnerScreen(message.winner, message.winner_votes);
+                    break;
+
+                case 'error':
+                    showError(message.content);
+                    break;
+            }
+        }
+
+        function startCountdown() {
+            if (isCountdownActive) return; // Prevent multiple starts
+            isCountdownActive = true;
+            console.log("🚀 START COUNTDOWN FUNCTION CALLED");
+
+            // Explicitly hide waiting section
+            const waitingSec = document.getElementById('waitingSection');
+            waitingSec.classList.remove('active');
+            waitingSec.style.display = 'none'; // Force hide
+
+            const countdownSec = document.getElementById('countdownSection');
+            if (countdownSec) {
+                countdownSec.style.display = 'flex';
+                console.log("✅ Countdown section set to flex");
+            }
+
+            // Sync player list initially
+            const sourceList = document.getElementById('waitingUsersList');
+            const targetList = document.getElementById('countdownUsersList');
+            if (sourceList && targetList) {
+                targetList.innerHTML = sourceList.innerHTML;
+            }
+
+            // Initial count display
+            let count = 10;
+            const countEl = document.getElementById('countdownNumber');
+            if (countEl) countEl.textContent = count;
+
+            if (countdownInterval) clearInterval(countdownInterval);
+
+            countdownInterval = setInterval(() => {
+                count--;
+                if (countEl) countEl.textContent = count;
+
+                if (count <= 0) {
+                    clearInterval(countdownInterval);
+                    countdownInterval = null;
+                    isCountdownActive = false;
+                    if (countdownSec) countdownSec.style.display = 'none';
+                    startChat();
+                }
+            }, 1000);
+        }
+
+        function stopCountdown() {
+            isCountdownActive = false;
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+
+            // Hide countdown section
+            const countdownSec = document.getElementById('countdownSection');
+            if (countdownSec) countdownSec.style.display = 'none';
+
+            // Show waiting section again
+            const waitingSec = document.getElementById('waitingSection');
+            waitingSec.style.display = 'flex';
+            waitingSec.classList.add('active');
+
+            showConnectionStatus('Countdown aborted - Waiting for players...', 'disconnected');
+        }
+
+        function startChat() {
+            document.getElementById('waitingSection').classList.remove('active');
+            const countdownSec = document.getElementById('countdownSection');
+            if (countdownSec) countdownSec.style.display = 'none';
+
+            document.getElementById('chatSection').classList.add('active');
+            showConnectionStatus('Game started!', 'connected');
+
+            // Start chat timer
+            startChatTimer();
+        }
+
+        function startChatTimer() {
+            // Clear any existing timer
+            if (chatTimerInterval) {
+                clearInterval(chatTimerInterval);
+            }
+
+            let seconds = 0;
+            const maxSeconds = 120; // 2 minutes
+            const timerEl = document.getElementById('chatTimer');
+
+            updateChatTimerDisplay(seconds, timerEl);
+
+            chatTimerInterval = setInterval(() => {
+                seconds++;
+                updateChatTimerDisplay(seconds, timerEl);
+
+                if (seconds >= maxSeconds) {
+                    clearInterval(chatTimerInterval);
+                    chatTimerInterval = null;
+                }
+            }, 1000);
+        }
+
+        function updateChatTimerDisplay(seconds, timerEl) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const display = `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            if (timerEl) timerEl.textContent = display;
+        }
+
+        function stopChatTimer() {
+            if (chatTimerInterval) {
+                clearInterval(chatTimerInterval);
+                chatTimerInterval = null;
+            }
+        }
+
+        function showVotingScreen(userList) {
+            // Stop chat timer
+            stopChatTimer();
+
+            document.getElementById('chatSection').classList.remove('active');
+            document.getElementById('votingSection').classList.add('active');
+
+            const votingOptions = document.getElementById('votingOptions');
+            votingOptions.innerHTML = '';
+
+            userList.forEach(email => {
+                if (email !== userEmail) {
+                    const option = document.createElement('div');
+                    option.className = 'vote-option';
+                    option.onclick = () => selectVote(email, option);
+
+                    const displayName = nicknameMap[email] || email;
+
+                    option.innerHTML = `
+                        <input type="radio" name="vote" value="${email}" id="vote-${email}">
+                        <label for="vote-${email}">${displayName}</label>
+                    `;
+
+                    votingOptions.appendChild(option);
+                }
+            });
+
+            // Start 60-second voting timer
+            startVotingTimer();
+        }
+
+        function startVotingTimer() {
+            // Clear any existing timer
+            if (votingTimerInterval) {
+                clearInterval(votingTimerInterval);
+            }
+
+            let timeLeft = 60;
+            const timerEl = document.getElementById('votingTimer');
+            if (timerEl) timerEl.textContent = timeLeft;
+
+            votingTimerInterval = setInterval(() => {
+                timeLeft--;
+                if (timerEl) timerEl.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(votingTimerInterval);
+                    votingTimerInterval = null;
+                    // Timer expired - voting will end from server
+                }
+            }, 1000);
+        }
+
+        function stopVotingTimer() {
+            if (votingTimerInterval) {
+                clearInterval(votingTimerInterval);
+                votingTimerInterval = null;
+            }
+        }
+
+        function selectVote(email, optionElement) {
+            if (hasVoted) return;
+
+            document.querySelectorAll('.vote-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            optionElement.classList.add('selected');
+            document.getElementById(`vote-${email}`).checked = true;
+            selectedVote = email;
+            document.getElementById('voteButton').disabled = false;
+        }
+
+        function submitVote() {
+            if (!selectedVote || hasVoted) return;
+
+            ws.send(JSON.stringify({
+                type: 'vote',
+                voted_for: selectedVote,
+                timestamp: new Date().toISOString()
+            }));
+
+            hasVoted = true;
+            document.getElementById('voteButton').disabled = true;
+            document.getElementById('voteButton').textContent = 'Vote Submitted';
+            document.getElementById('voteSubmitted').style.display = 'block';
+
+            document.querySelectorAll('.vote-option').forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                opt.style.opacity = '0.6';
+            });
+        }
+
+        function updateVotingStatus(votesCount, maxUsers) {
+            // Safety check for undefined values
+            if (votesCount === undefined || maxUsers === undefined) {
+                return;
+            }
+
+            const statusText = votesCount >= maxUsers ?
+                'All votes received! Calculating results...' :
+                `${votesCount} of ${maxUsers} votes received. ${hasVoted ? 'Waiting for others...' : 'Please cast your vote'}`;
+
+            document.getElementById('votingStatusBanner').textContent = statusText;
+        }
+
+        function showWinnerScreen(winner, votes) {
+            // Stop the voting timer
+            stopVotingTimer();
+
+            // Hide voting section and show winner section
+            document.getElementById('votingSection').classList.remove('active');
+            document.getElementById('winnerSection').classList.add('active');
+
+            // Get winner's display name
+            const winnerDisplayName = nicknameMap[winner] || winner;
+
+            // Update winner screen content
+            document.getElementById('winnerName').textContent = winnerDisplayName;
+
+            // Update title based on if user won
+            const titleEl = document.getElementById('winnerTitle');
+            if (winner === userEmail) {
+                titleEl.textContent = 'You Won!';
+            } else {
+                titleEl.textContent = 'Game Over!';
+            }
+        }
+
+        function displayChatMessage(message) {
+            displayMessage(message, message.username === userEmail ? 'own' : 'other');
+        }
+
+        function displayMessage(message, className) {
+            const messagesDiv = document.getElementById('messages');
+            const messageEl = document.createElement('div');
+            messageEl.className = `message ${className}`;
+
+            const time = new Date(message.timestamp).toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            if (className === 'welcome' || className === 'user-joined' || className === 'user-left' ||
+                className === 'system' || className === 'voting-status' || className === 'voting-result') {
+                messageEl.textContent = message.content;
+            } else {
+                const isOwn = message.username === userEmail;
+                const displayName = message.nickname || message.username;
+                messageEl.innerHTML = `
+                    ${!isOwn ? `<div class="message-header">${displayName}</div>` : ''}
+                    <div>${message.content}</div>
+                    <div class="message-time">${time}</div>
+                `;
+            }
+
+            messagesDiv.appendChild(messageEl);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function updateWaitingUsersList(userList) {
+            const waitingListEl = document.getElementById('waitingUsersList');
+            waitingListEl.innerHTML = '';
+
+            // Also update countdown list if it's visible (or just always update it)
+            const countdownListEl = document.getElementById('countdownUsersList');
+            if (countdownListEl) countdownListEl.innerHTML = '';
+
+            if (!userList || userList.length === 0) return;
+
+            userList.forEach(email => {
+                const badge = document.createElement('span');
+                badge.className = 'player-badge';
+                const displayName = nicknameMap[email] || email;
+                badge.textContent = email === userEmail ? `${displayName} (You)` : displayName;
+
+                waitingListEl.appendChild(badge.cloneNode(true));
+                if (countdownListEl) countdownListEl.appendChild(badge);
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+
+            if (!content || !ws || ws.readyState !== WebSocket.OPEN) {
+                return;
+            }
+
+            ws.send(JSON.stringify({
+                type: 'message',
+                content: content,
+                timestamp: new Date().toISOString()
+            }));
+            input.value = '';
+        }
+
+        function showError(message) {
+            const loginSection = document.getElementById('loginSection');
+            const existingError = loginSection.querySelector('.error-message');
+            if (existingError) existingError.remove();
+
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            loginSection.appendChild(errorDiv);
+
+            setTimeout(() => errorDiv.remove(), 5000);
+        }
+
+        function showConnectionStatus(text, type) {
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.textContent = text;
+            statusEl.className = `connection-status ${type}`;
+            statusEl.style.display = 'block';
+
+            if (type === 'connected') {
+                setTimeout(() => statusEl.style.display = 'none', 2500);
+            }
+        }
+
+        async function startOver() {
+            console.log('🔄 Starting over - clearing lobbies...');
+
+            try {
+                // Show loading state
+                const btn = document.querySelector('.start-over-btn');
+                if (btn) {
+                    btn.textContent = 'Clearing...';
+                    btn.disabled = true;
+                }
+
+                // Call admin API to clear all lobbies
+                const response = await fetch('/api/admin/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+                console.log('✅ Lobbies cleared:', result);
+
+                // Close WebSocket if connected
+                if (socket && socket.readyState === WebSocket.OPEN) {
+                    socket.close();
+                }
+
+                // Reset state
+                lobbyId = null;
+                userEmail = null;
+                userNickname = null;
+
+                // Reload the page to start fresh
+                window.location.reload();
+
+            } catch (error) {
+                console.error('❌ Error clearing lobbies:', error);
+
+                // Fallback: just reload the page
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+
+</html>
